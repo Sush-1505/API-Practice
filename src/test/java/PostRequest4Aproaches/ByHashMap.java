@@ -2,16 +2,17 @@ package PostRequest4Aproaches;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
-
-import java.util.HashMap;
 import java.util.LinkedHashMap;
-
 import org.testng.annotations.Test;
+import static org.hamcrest.Matchers.containsString;
 
 import utilityPackage.getData;
 
 public class ByHashMap {
 
+	String keyAPI=getData.getProperty("keyAPI");
+	String path=getData.getProperty("baseURI");
+	
 	@Test
 	public void createUser() {
 		
@@ -26,8 +27,7 @@ public class ByHashMap {
 		
 		//url= https://reqres.in/api/users
 		
-		String keyAPI=getData.getProperty("keyAPI");
-		String path=getData.getProperty("baseURI");
+		
 		
 		
 		given()
@@ -54,14 +54,19 @@ public class ByHashMap {
 	public void getUser() {
 		  given()
           
-		  .header("x-api-key", "reqres_32f1d7f00f784d8bb0a077c467efc9d6")
+		  .header("x-api-key", keyAPI)
 		  .contentType("application/json")
+		  .pathParam("mypath","users")
+		  .queryParam("page",2)       //query parameter will take automatically
 			
 	        .when()
-	            .get( "https://reqres.in/api/users?page=2")
+	            .get(path+"{mypath}")    //no need to add here a query parameter    url=https://reqres.in/api/users?page=2
 	            
 	        .then()
 	            .statusCode(200)
+	            .header("Content-Type", "application/json; charset=utf-8")
+	            .header("Content-Type", containsString("application/json"))    //to use contains String we have to use import 
+	                                                                            //import static org.hamcrest.Matchers.containsString;     
 	            .log().all();
 
 	}
